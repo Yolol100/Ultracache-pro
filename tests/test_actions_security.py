@@ -15,10 +15,10 @@ class ActionsSecurityTests(unittest.TestCase):
             self.assertIn("\npermissions:\n", body, path.name)
             self.assertNotIn("write-all", body, path.name)
             self.assertNotIn("pull_request_target:", body, path.name)
-            for action in re.findall(r"^\\s*(?:-\\s*)?uses:\\s*([^\\s#]+)", body, re.MULTILINE):
+            for action in re.findall(r"^\s*(?:-\s*)?uses:\s*([^\s#]+)", body, re.MULTILINE):
                 if action.startswith("./"):
                     continue
-                self.assertRegex(action, r"^[^@\\s]+@[a-f0-9]{40}$", path.name + ": " + action)
+                self.assertRegex(action, r"^[^@\s]+@[a-f0-9]{40}$", path.name + ": " + action)
 
     def test_dependency_updates_for_actions_are_enabled(self):
         policy = (ROOT / ".github" / "dependabot.yml").read_text(encoding="utf-8")
