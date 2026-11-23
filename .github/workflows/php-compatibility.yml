@@ -38,6 +38,9 @@ jobs:
             | sort -z \
             | xargs -0 -n1 php -l
 
+      - name: Verify workflow supply-chain guardrails
+        run: python3 -m unittest discover -s tests -p 'test_actions_security.py' -v
+
       - name: Early drop-in versus runtime Cookie-header contract
         run: php tests/cache-cookie-header-parity.php
 
