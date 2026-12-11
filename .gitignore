@@ -10,3 +10,18 @@
 .cache/
 node_modules/
 vendor/
+
+# Additional local-only credential, dependency and log protections
+.env
+.env.*
+.envrc
+logs/
+.secrets/
+auth.json
+composer-auth.json
+credentials.local.json
+!.env.example
+!.env.sample
+!.env.template
+!.env.dist
+!.env.*.example

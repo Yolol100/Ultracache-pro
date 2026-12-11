@@ -75,17 +75,22 @@ class UCP_Logger {
         if (!is_scalar($component) && null !== $component) {
             $component = '';
         }
-        $result = self::query(
+        $result = self::query_internal(
             array(
                 'component' => $component,
                 'per_page'  => max(1, absint($limit)),
                 'paged'     => 1,
-            )
+            ),
+            false
         );
         return $result['rows'];
     }
 
     public static function query($args = array()) {
+        return self::query_internal($args, true);
+    }
+
+    private static function query_internal($args, $include_total) {
         global $wpdb;
         $defaults = array(
             'component' => '',
@@ -119,11 +124,13 @@ class UCP_Logger {
         }
 
         $where_sql = implode(' AND ', $where);
-        $count_sql = 'SELECT COUNT(*) FROM ' . ucp_table_name('logs') . ' WHERE ' . $where_sql;
-        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- plugin-owned custom table query with controlled SQL fragments.
-        $prepared_count = !empty($params) ? $wpdb->prepare($count_sql, $params) : $count_sql;
-        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- SQL is assembled from fixed fragments and prepared values above.
-        $total = (int) $wpdb->get_var($prepared_count);
+        if ($include_total) {
+            $count_sql = 'SELECT COUNT(*) FROM ' . ucp_table_name('logs') . ' WHERE ' . $where_sql;
+            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- plugin-owned custom table query with controlled SQL fragments.
+            $prepared_count = !empty($params) ? $wpdb->prepare($count_sql, $params) : $count_sql;
+            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- SQL is assembled from fixed fragments and prepared values above.
+            $total = (int) $wpdb->get_var($prepared_count);
+        }
 
         $per_page = min(100, max(1, absint($args['per_page'])));
         $paged = max(1, absint($args['paged']));
@@ -138,6 +145,9 @@ class UCP_Logger {
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- SQL is assembled from fixed fragments and prepared values above.
         $rows = $wpdb->get_results($prepared_rows, ARRAY_A);
         $rows = self::redact_rows_for_admin($rows);
+        if (!$include_total) {
+            return array('rows' => $rows);
+        }
 
         return array(
             'rows'      => $rows,

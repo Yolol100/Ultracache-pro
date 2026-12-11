@@ -198,7 +198,7 @@ trait UCP_Log_Package_Data_Trait {
     }
 
     protected static function recent_logs($limit) {
-        return class_exists('UCP_Logger') ? UCP_Logger::query(array('per_page' => $limit, 'paged' => 1))['rows'] : array();
+        return class_exists('UCP_Logger') ? UCP_Logger::recent(absint($limit)) : array();
     }
 
     protected static function recent_diagnostics($limit) {
